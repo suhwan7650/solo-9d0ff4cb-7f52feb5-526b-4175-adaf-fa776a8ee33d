@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K8s 无状态服务配额演练台</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <h1>K8s 无状态服务滚动发布 · 配额演练台</h1>
+  <p class="subtitle">虚拟时钟模拟「同数量新版本副本」替换：Pod 创建到退出全程占配额，仅就绪且未退出的副本接流量</p>
+</header>
+
+<main>
+  <!-- 演练参数 -->
+  <section class="card" id="config-card">
+    <h2>1. 演练参数</h2>
+    <form id="config-form">
+      <div class="grid">
+        <label>副本数 <input type="number" name="replicas" value="4" min="1" required></label>
+        <label>就绪下限 <input type="number" name="min_ready" value="3" min="1" required></label>
+        <label>Pod 配额 <input type="number" name="quota" value="4" min="1" required></label>
+        <label>启动耗时（拍） <input type="number" name="startup" value="2" min="1" required></label>
+        <label>退出耗时（拍） <input type="number" name="shutdown" value="2" min="1" required></label>
+        <label>最大步数 <input type="number" name="max_ticks" value="500" min="10"></label>
+      </div>
+      <button type="submit" class="primary">开始演练</button>
+      <span class="hint">初始时刻：全部旧版本副本已就绪并占用配额，随后逐拍替换为同数量新版本副本。</span>
+    </form>
+  </section>
+
+  <!-- 演练状态 -->
+  <section class="card hidden" id="dashboard">
+    <h2>2. 演练过程（虚拟时钟）</h2>
+
+    <div class="status-banner" id="status-banner">
+      <div class="badge" id="status-badge">—</div>
+      <div class="reason" id="status-reason"></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><span class="num" id="m-tick">0</span><span class="lbl">时钟拍</span></div>
+      <div class="metric"><span class="num" id="m-occ">0/0</span><span class="lbl">配额占用</span></div>
+      <div class="metric"><span class="num" id="m-serve">0</span><span class="lbl">就绪接流量</span></div>
+      <div class="metric"><span class="num" id="m-start">0</span><span class="lbl">启动中</span></div>
+      <div class="metric"><span class="num" id="m-term">0</span><span class="lbl">退出中</span></div>
+      <div class="metric"><span class="num" id="m-wait">0</span><span class="lbl">累计等待（拍）</span></div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-step" class="primary">推进一步 ▶</button>
+      <button id="btn-run">自动推进 ⏩</button>
+      <button id="btn-reset">重新配置 ↺</button>
+      <form id="quota-form" class="quota-inline">
+        <label>途中调整 Pod 配额
+          <input type="number" id="new-quota" min="1" required>
+        </label>
+        <button type="submit" class="warn">调整配额（不推进时钟）</button>
+      </form>
+    </div>
+
+    <h3>当前 Pod 状态</h3>
+    <div id="pods" class="pods"></div>
+
+    <h3>逐拍时间线（每步的占用 / 就绪 / 等待）</h3>
+    <div class="table-wrap">
+      <table id="steps-table">
+        <thead>
+          <tr>
+            <th>时钟</th><th>配额</th><th>占用</th><th>就绪接流量</th>
+            <th>启动中</th><th>退出中</th><th>新版已建</th><th>连续等待</th>
+            <th>状态</th><th>事件</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+</main>
+
+<footer>
+  <p>规则：调低配额不驱逐现有 Pod，占用低于新配额后才可新建；就绪下限任何时刻不可被突破；走不下去时给出原因与扩额建议，扩额后从当前状态接着换。</p>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
