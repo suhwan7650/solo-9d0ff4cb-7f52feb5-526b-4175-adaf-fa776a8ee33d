@@ -39,6 +39,26 @@
       <div class="reason" id="status-reason"></div>
     </div>
 
+    <!-- 发布诊断：基于当前配额 / 就绪下限 / 步数上限的影子投影，只预测、不写时间线 -->
+    <div class="diagnosis" id="diagnosis-card">
+      <div class="diag-title-row">
+        <h3>发布诊断 · 下一步还要几拍</h3>
+        <span class="diag-kind-tag" id="diag-kind-tag">—</span>
+      </div>
+      <p class="diag-headline" id="diag-headline">创建演练后，这里会按当前配额、就绪下限与最大步数给出下一次新建 Pod / 旧 Pod 开始退出 / 发布完成的拍数预测。</p>
+      <div class="diag-eta-grid" id="diag-eta"></div>
+      <div class="diag-flight" id="diag-flight"></div>
+      <div class="diag-advice hidden" id="diag-advice">
+        <div class="diag-advice-body" id="diag-advice-text"></div>
+        <button type="button" class="warn" id="btn-adopt-quota">采用建议配额</button>
+      </div>
+      <div class="diag-cap hidden" id="diag-cap"></div>
+      <details class="diag-forecast">
+        <summary>查看投影出的后续里程碑（预测，不会写入下方逐拍时间线）</summary>
+        <ul class="diag-milestone-list" id="diag-milestones"></ul>
+      </details>
+    </div>
+
     <div class="metrics">
       <div class="metric"><span class="num" id="m-tick">0</span><span class="lbl">时钟拍</span></div>
       <div class="metric"><span class="num" id="m-occ">0/0</span><span class="lbl">配额占用</span></div>
@@ -82,7 +102,7 @@
 </main>
 
 <footer>
-  <p>规则：调低配额不驱逐现有 Pod，占用低于新配额后才可新建；就绪下限任何时刻不可被突破；走不下去时给出原因与扩额建议，扩额后从当前状态接着换。</p>
+  <p>规则：调低配额不驱逐现有 Pod，占用低于新配额后才可新建；就绪下限任何时刻不可被突破；走不下去时给出原因与扩额建议，扩额后从当前状态接着换。上方「发布诊断」的剩余拍数与最低配额由引擎影子投影算出，调额当拍即刷新；投影只用于提示，逐拍时间线只记录实际发生的事件。</p>
 </footer>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>

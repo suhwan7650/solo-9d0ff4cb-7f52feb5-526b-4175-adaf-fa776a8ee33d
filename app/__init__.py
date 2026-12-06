@@ -71,6 +71,13 @@ def create_app() -> Flask:
         with lock:
             return jsonify(_get_or_404(sim_id).state())
 
+    @app.get("/api/simulations/<sim_id>/diagnosis")
+    def get_diagnosis(sim_id: str):
+        """发布诊断：ETA / 卡点最低配额 / 步数上限投影（纯预测，不推进时钟）。"""
+        with lock:
+            sim = _get_or_404(sim_id)
+            return jsonify(sim.diagnosis())
+
     @app.post("/api/simulations/<sim_id>/steps")
     def advance(sim_id: str):
         with lock:
